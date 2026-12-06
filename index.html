@@ -216,6 +216,7 @@ const STATS=[ // formOption ต้องตรงกับตัวเลือ�
   {name:'คุณกรกนก สมบูรณ์พันธ์',formOption:'คุณกรกนก สมบูรณ์พันธ์ (โปรแกรมที่ใช้ Stata/R)',
    calendar:'c_55e0bca5c0039b2beedc560701a0a2e5e1245e51a0b63a03b6be957ef3b47ae1@group.calendar.google.com',color:'#e0675a'}
 ];
+const STAT_NONE='ไม่ระบุ'; // ตัวเลือก "ไม่ระบุ" ในฟอร์ม (สะกดให้ตรง)
 const SHEET_ID='1I5bU5M5mzMnnTtmuy6UnVol0zLsbdwzFJaOthLcaiBM',SHEET_GID='1867683216';
 /* ===================================== */
 
@@ -233,7 +234,8 @@ let framesBlocked=false;
 const booked=[]; // {date, stat, s, e} เป็นนาทีนับจากเที่ยงคืน
 const toMin=t=>{const [h,m]=t.split(':');return +h*60+ +m;};
 const LUNCH=[toMin('12:00'),toMin('13:00')];
-const clash=(date,stat,s,e)=>booked.some(b=>b.date===date&&(!b.stat||!stat||b.stat===stat)&&s<b.e&&b.s<e);
+const anyStat=x=>!x||x===STAT_NONE;
+const clash=(date,stat,s,e)=>booked.some(b=>b.date===date&&(anyStat(b.stat)||anyStat(stat)||b.stat===stat)&&s<b.e&&b.s<e);
 
 /* ---- ปฏิทิน ---- */
 let who='all',mode=matchMedia('(max-width:600px)').matches?'AGENDA':'WEEK';
@@ -265,7 +267,7 @@ const opt=(v,l)=>`<option value="${esc(v)}">${esc(l??v)}</option>`;
 $('f_type').innerHTML=opt('','— เลือก —')+TYPE_OPTIONS.map(v=>opt(v)).join('');
 $('f_hours').innerHTML=HOURS_OPTIONS.map(([v,l])=>opt(v,l)).join('');
 $('f_unit').innerHTML=opt('','— เลือก —')+POSITION_OPTIONS.map(v=>opt(v)).join('');
-$('f_stat').innerHTML=opt('','— เลือกนักสถิติ —')+STATS.map(s=>opt(s.formOption,s.name)).join('');
+$('f_stat').innerHTML=opt('','— เลือกนักสถิติ —')+STATS.map(s=>opt(s.formOption,s.name)).join('')+opt(STAT_NONE);
 const today=new Date();today.setHours(0,0,0,0);
 $('f_date').min=iso(today);
 function renderTimes(){
@@ -286,7 +288,8 @@ $('f_date').addEventListener('change',renderTimes);
 $('f_hours').addEventListener('change',renderTimes);
 $('f_stat').addEventListener('change',()=>{
   const i=STATS.findIndex(s=>s.formOption===$('f_stat').value);
-  if(i>=0&&who!==i){who=i;renderCal();}
+  const nw=i>=0?i:'all';
+  if(who!==nw){who=nw;renderCal();}
   renderTimes();
 });
 // จำข้อมูลผู้ขอไว้ในเบราว์เซอร์นี้
