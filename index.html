@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นัดหมายขอรับคำปรึกษา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear, welcoming — a well-run consultation desk
+   IDEA: an appointment card filled in beside the statisticians' diaries
+   PICTURE: the booking form itself, with live calendars and taken slots
+   COLOUR/TYPE: white ground, deep indigo ink, teal support, coral accent; IBM Plex Sans Thai
+   LAYOUT: title + steps + taken slots; calendars band; one-column form; notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121826);--soft:light-dark(#f1f5f8,#1b2333);--ink:light-dark(#1f2a44,#e8edf6);--mute:light-dark(#5a6680,#a3afc4);--line:light-dark(#d5dce7,#2f3a4e);--teal:light-dark(#0f6e78,#5cc6cf);--coral:light-dark(#d94a33,#ff8a73);--onc:#fff;--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}
+a{color:var(--teal)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:10px 22px;border-radius:999px;font:inherit;font-weight:600;text-decoration:none;border:2px solid var(--coral);cursor:pointer}
+.btn.p{background:var(--coral);color:var(--onc)}.btn.s{color:var(--coral);background:transparent}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}.acts{display:flex;flex-wrap:wrap;gap:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--soft)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lead{font-size:18px;color:var(--mute);max-width:34em}
+.steps{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.steps b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--teal);color:var(--onc)}
+.sheet{background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -24px rgba(15,30,60,.35);overflow:hidden}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--line)}
+.shead h2{font-size:20px;margin:0}
+.live{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}.dot.on{background:#2bb673;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+#days{max-height:440px;overflow-y:auto;padding:6px 20px 18px}
+.day{padding:14px 0;border-bottom:1px dashed var(--line)}.day:last-child{border:0}
+.dname{font-weight:600;margin-bottom:8px}.dname span{color:var(--mute);font-weight:400;font-size:14px;margin-inline-start:6px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{font-size:15px;white-space:nowrap;padding:4px 12px;border-radius:8px;background:color-mix(in srgb,var(--coral) 14%,transparent);border:1px solid color-mix(in srgb,var(--coral) 40%,transparent)}
+.empty{padding:22px 0;color:var(--mute);margin:0}
+@media(max-width:800px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero">
+  <div class="wrap hgrid">
+    <div>
+      <h1>นัดหมายขอรับคำปรึกษาด้านสถิติ</h1>
+      <p class="lead">ดูช่วงเวลาว่างของนักสถิติ กรอกแบบฟอร์มในหน้านี้ แล้วรอการยืนยันนัดหมาย</p>
+      <ol class="steps">
+        <li><b>1</b><div><strong>ดูปฏิทินนักสถิติ</strong><br><span class="small">เลือกช่วงที่ว่างและยังไม่มีผู้จอง</span></div></li>
+        <li><b>2</b><div><strong>กรอกแบบฟอร์มนัดหมาย</strong><br><span class="small">ระบุนักสถิติ วัน เวลา และเรื่องที่ต้องการปรึกษา</span></div></li>
+        <li><b>3</b><div><strong>รอการยืนยัน</strong><br><span class="small">นักสถิติจะติดต่อกลับทางอีเมลหรือโทรศัพท์</span></div></li>
+      </ol>
+      <div class="acts">
+        <a class="btn p" href="#book">จองคิว</a>
+        <a class="btn s" href="#cal">ดูปฏิทินนักสถิติ</a>
+      </div>
+    </div>
+    <section class="sheet" aria-labelledby="qh">
+      <div class="shead">
+        <h2 id="qh">คิวที่จองแล้ว</h2>
+        <span class="live"><i class="dot" id="dot"></i><span id="status">กำลังโหลดข้อมูล…</span></span>
+      </div>
+      <div id="days"><p class="empty">กำลังโหลดตารางคิว…</p></div>
+    </section>
+  </div>
+</header>
+
+<style>
+.cbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:18px 0 14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.seg button{font:inherit;font-size:16px;min-height:44px;padding:6px 16px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 2px 8px -3px rgba(15,30,60,.3);font-weight:600}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.cbox{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--soft)}
+#calFrame{display:block;width:100%;height:clamp(520px,75vh,760px);border:0;background:#fff}
+.clinks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font-size:15px}
+.fallback{padding:clamp(24px,4vw,44px);display:grid;gap:14px;justify-items:start}
+</style>
+<section class="band" id="cal">
+  <div class="wrap">
+    <h2>ปฏิทินนักสถิติ</h2>
+    <p class="small" style="margin:0">ช่วงที่มีกิจกรรมในปฏิทินคือเวลาที่นักสถิติไม่ว่าง</p>
+    <div class="cbar">
+      <div class="seg" id="who" role="group" aria-label="เลือกนักสถิติ"></div>
+      <div class="seg" id="mode" role="group" aria-label="มุมมอง"></div>
+    </div>
+    <div class="cbox" id="cbox"></div>
+    <div class="clinks" id="clinks"></div>
+  </div>
+</section>
+
+<style>
+.fband{background:var(--soft)}
+.card{max-width:760px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,44px);box-shadow:0 18px 40px -28px rgba(15,30,60,.4)}
+.f{display:grid;gap:6px;margin-bottom:20px}
+.f label{font-weight:600}.req{color:var(--coral)}
+.f input,.f select,.f textarea{font:inherit;font-size:16px;min-height:48px;width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.f textarea{min-height:120px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.hint{font-size:14px;color:var(--mute)}.err{font-size:14px;color:var(--bad)}
+fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:600;font-size:20px;margin-bottom:12px}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.times label{font-weight:500}
+.times input{position:absolute;opacity:0;width:1px;height:1px}
+.times span{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:10px;border:1px solid var(--line);cursor:pointer;white-space:nowrap}
+.times input:checked+span{background:var(--teal);color:var(--onc);border-color:var(--teal)}
+.times input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
+.times input:disabled+span{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.done{text-align:center;display:grid;gap:12px;justify-items:center}
+.done .ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:var(--onc);font-size:32px}
+.sum{width:100%;text-align:start;border-collapse:collapse;font-size:16px}.sum td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}.sum td:first-child{color:var(--mute);width:9em}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band fband" id="book">
+  <div class="card" id="card">
+    <h2>แบบฟอร์มนัดหมาย</h2>
+    <p class="small">ช่องที่มี <span class="req">*</span> ต้องกรอก ข้อมูลจะบันทึกลง Google Sheet ของผู้ดูแล</p>
+    <form id="bf" novalidate>
+      <fieldset>
+        <legend>ข้อมูลผู้ขอรับคำปรึกษา</legend>
+        <div class="f"><label for="f_name">ชื่อ-สกุล <span class="req">*</span></label><input id="f_name" name="name" autocomplete="name" required></div>
+        <div class="row2">
+          <div class="f"><label for="f_email">อีเมล <span class="req">*</span></label><input id="f_email" name="email" type="email" autocomplete="email" required></div>
+          <div class="f"><label for="f_phone">เบอร์โทร / เบอร์ภายใน <span class="req">*</span></label><input id="f_phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+        </div>
+        <div class="f"><label for="f_unit">ตำแหน่ง / หน่วยงาน <span class="req">*</span></label><input id="f_unit" name="unit" placeholder="เช่น เจ้าหน้าที่ภาควิชากุมารเวชศาสตร์" required></div>
+      </fieldset>
+      <fieldset>
+        <legend>เรื่องที่ต้องการปรึกษา</legend>
+        <div class="f"><label for="f_type">ประเภทการปรึกษา <span class="req">*</span></label><select id="f_type" name="type" required></select></div>
+        <div class="f"><label for="f_detail">หัวข้อ / รายละเอียด <span class="req">*</span></label><textarea id="f_detail" name="detail" placeholder="ชื่อโครงการ คำถามวิจัย หรือสิ่งที่ต้องการให้ช่วย" required></textarea></div>
+      </fieldset>
+      <fieldset>
+        <legend>นักสถิติและเวลานัด</legend>
+        <div class="f"><label for="f_stat">นักสถิติ <span class="req">*</span></label><select id="f_stat" name="stat" required></select></div>
+        <div class="row2">
+          <div class="f"><label for="f_date">วันที่ <span class="req">*</span></label><input id="f_date" name="date" type="date" required></div>
+          <div class="f"><label for="f_hours">ระยะเวลา (ชั่วโมง) <span class="req">*</span></label><select id="f_hours" name="hours" required></select></div>
+        </div>
+        <div class="f" role="group" aria-labelledby="tl"><span id="tl" style="font-weight:600">เวลาเริ่ม <span class="req">*</span></span><div class="times" id="times"></div><span class="hint" id="thint">เลือกวันที่ก่อน ช่วงที่มีผู้จองแล้วจะเลือกไม่ได้</span></div>
+      </fieldset>
+      <p class="err" id="ferr" role="alert" hidden></p>
+      <button class="btn p" type="submit" id="sbtn" style="width:100%">ส่งคำขอนัดหมาย</button>
+    </form>
+  </div>
+</section>
+
+<style>
+.ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.note{border-radius:14px;padding:20px 22px;border:1px solid var(--line)}
+.note h3{margin:0 0 6px;font-size:18px}.note p{margin:0;color:var(--mute);font-size:16px}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--mute)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>ก่อนเข้ารับคำปรึกษา</h2>
+    <div class="ngrid">
+      <div class="note"><h3>เตรียมคำถาม</h3><p>สรุปประเด็นที่ต้องการปรึกษาสั้น ๆ ในแบบฟอร์ม ช่วยให้ใช้เวลาได้คุ้มค่า</p></div>
+      <div class="note"><h3>เตรียมข้อมูลและเอกสาร</h3><p>หากมีไฟล์ข้อมูล โครงร่างวิจัย หรือผลวิเคราะห์เดิม เตรียมไว้ให้พร้อมในวันนัด</p></div>
+      <div class="note"><h3>เลื่อนหรือยกเลิก</h3><p>หากไม่สะดวกตามนัด กรุณาแจ้งนักสถิติล่วงหน้า เพื่อเปิดคิวให้ผู้อื่น</p></div>
+    </div>
+  </div>
+</section>
+<footer class="wrap">ข้อมูลส่งเข้า Google Form ของหน่วยงาน · <a id="gfLink" href="#" target="_blank" rel="noopener">เปิด Google Form โดยตรง ↗</a></footer>
+
+<script>
+{
+/* ========== ตั้งค่า (แก้ได้) ========== */
+const FORM_PUBLIC_ID='1FAIpQLScph0qzH8Gi5QNhcsdLqdN_HxsXK3g7bRO0r-SzWRVFaI6sLg';
+const ENTRY={name:'entry.576975136',email:'entry.668602941',phone:'entry.356753969',unit:'entry.1976886907',
+  type:'entry.1505039875',detail:'entry.618709909',when:'entry.1015122036',hours:'entry.647669966',stat:'entry.484754817'};
+// ตัวเลือกต้องสะกดตรงกับใน Google Form ทุกตัวอักษร ไม่เช่นนั้น Google จะไม่รับข้อมูล
+const TYPE_OPTIONS=['คำนวณกลุ่มตัวอย่าง','วางแผน/ออกแบบงานวิจัย','วิเคราะห์ข้อมูล','แปลผลการวิเคราะห์','อื่น ๆ']; // ⚠ ยืนยันกับฟอร์ม
+const HOURS_OPTIONS=['1','2','3'];                                                                       // ⚠ ยืนยันกับฟอร์ม
+const TIME_SLOTS=['09:00','10:00','11:00','13:00','14:00','15:00'];                                       // ⚠ ช่วงเวลาให้บริการ
+const STATS=[ // formOption ต้องตรงกับตัวเลือก "นักสถิติ" ในฟอร์ม · calendar = ปฏิทินของคนนั้น
+  {name:'คุณศันสนีย์ สุริยาแสงศรี',formOption:'คุณศันสนีย์ สุริยาแสงศรี (โปรแกรมที่ใช้ SPSS/Stata/R)',
+   calendar:'c_0f724b59d64d9d61c8d2817d019c81f5f40a49f9d71822520c11db039e1a5f8e@group.calendar.google.com',color:'#0f6e78'},
+  {name:'นักสถิติคนที่ 2',formOption:'นักสถิติคนที่ 2', // ⚠ ใส่ชื่อตามฟอร์ม
+   calendar:'c_55e0bca5c0039b2beedc560701a0a2e5e1245e51a0b63a03b6be957ef3b47ae1@group.calendar.google.com',color:'#d94a33'}
+];
+const SHEET_ID='1I5bU5M5mzMnnTtmuy6UnVol0zLsbdwzFJaOthLcaiBM',SHEET_GID='1867683216',DAYS_AHEAD=30;
+/* ===================================== */
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH_DAY=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const TH_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const thDate=d=>`วัน${TH_DAY[d.getDay()]}ที่ ${d.getDate()} ${TH_MON[d.getMonth()]} ${d.getFullYear()+543}`;
+const viewUrl=`https://docs.google.com/forms/d/e/${FORM_PUBLIC_ID}/viewform`;
+const postUrl=`https://docs.google.com/forms/d/e/${FORM_PUBLIC_ID}/formResponse`;
+$('gfLink').href=viewUrl;
+let framesBlocked=false;
+const booked=new Set(); // `${date}|${time}|${formOption}`
+
+/* ---- ปฏิทิน ---- */
+let who='all',mode=matchMedia('(max-width:600px)').matches?'AGENDA':'WEEK';
+const MODES=[['WEEK','สัปดาห์'],['MONTH','เดือน'],['AGENDA','รายการ']];
+const calUrl=list=>'https://calendar.google.com/calendar/embed?ctz=Asia%2FBangkok&hl=th&wkst=2&showTitle=0&showPrint=0&showCalendars=0&showTz=0&mode='+mode+
+  list.map(s=>'&src='+encodeURIComponent(s.calendar)+'&color='+encodeURIComponent(s.color)).join('');
+function calFallback(){
+  $('cbox').innerHTML=`<div class="fallback"><p style="margin:0">หน้านี้แสดงปฏิทินแบบฝังไม่ได้ เปิดดูใน Google Calendar ได้จากปุ่มด้านล่าง</p><div class="acts">${STATS.map(s=>`<a class="btn s" target="_blank" rel="noopener" href="${esc(calUrl([s]))}">${esc(s.name)} ↗</a>`).join('')}</div></div>`;
+}
+function renderCal(){
+  $('who').innerHTML=[['all','ทั้งหมด']].concat(STATS.map((s,i)=>[i,s.name])).map(([k,l])=>
+    `<button type="button" data-k="${k}" aria-pressed="${String(k)===String(who)}">${k==='all'?'':`<i class="sw" style="background:${esc(STATS[k].color)}"></i>`}${esc(l)}</button>`).join('');
+  $('mode').innerHTML=MODES.map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
+  $('clinks').innerHTML=STATS.map(s=>`<a target="_blank" rel="noopener" href="${esc(calUrl([s]))}">เปิดปฏิทิน ${esc(s.name)} ใน Google Calendar ↗</a>`).join('');
+  if(framesBlocked)return calFallback();
+  let f=$('calFrame');
+  if(!f){f=document.createElement('iframe');f.id='calFrame';f.title='ปฏิทินนักสถิติ';$('cbox').replaceChildren(f);}
+  f.src=calUrl(who==='all'?STATS:[STATS[who]]);
+}
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;who=b.dataset.k==='all'?'all':+b.dataset.k;renderCal();});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;renderCal();});
+document.addEventListener('securitypolicyviolation',e=>{
+  if(framesBlocked||!/frame|child/.test(e.violatedDirective||e.effectiveDirective||''))return;
+  framesBlocked=true;calFallback();
+});
+
+/* ---- แบบฟอร์ม ---- */
+const opt=(v,l)=>`<option value="${esc(v)}">${esc(l??v)}</option>`;
+$('f_type').innerHTML=opt('','— เลือก —')+TYPE_OPTIONS.map(v=>opt(v)).join('');
+$('f_hours').innerHTML=HOURS_OPTIONS.map(v=>opt(v)).join('');
+$('f_stat').innerHTML=opt('','— เลือกนักสถิติ —')+STATS.map(s=>opt(s.formOption,s.name)).join('');
+const today=new Date();today.setHours(0,0,0,0);
+$('f_date').min=iso(today);
+function renderTimes(){
+  const d=$('f_date').value,s=$('f_stat').value,cur=(document.querySelector('input[name=time]:checked')||{}).value;
+  const now=new Date();
+  $('times').innerHTML=TIME_SLOTS.map((t,i)=>{
+    const taken=d&&s&&booked.has(`${d}|${t}|${s}`);
+    const past=d===iso(now)&&t<=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    const dis=!d||taken||past;
+    return `<label><input type="radio" name="time" value="${t}" id="t${i}" ${dis?'disabled':''} ${!dis&&cur===t?'checked':''}><span>${t}${taken?' · จองแล้ว':''}</span></label>`;
+  }).join('');
+  const wd=d?new Date(d+'T00:00').getDay():1;
+  $('thint').textContent=!d?'เลือกวันที่ก่อน ช่วงที่มีผู้จองแล้วจะเลือกไม่ได้':(wd===0||wd===6)?'วันที่เลือกเป็นวันเสาร์-อาทิตย์ โปรดตรวจสอบว่านักสถิติให้บริการหรือไม่':'ช่วงที่มีผู้จองแล้วจะเลือกไม่ได้';
+}
+$('f_date').addEventListener('change',renderTimes);
+$('f_stat').addEventListener('change',()=>{
+  const i=STATS.findIndex(s=>s.formOption===$('f_stat').value);
+  if(i>=0&&who!==i){who=i;renderCal();}
+  renderTimes();
+});
+// จำข้อมูลผู้ขอไว้ในเบราว์เซอร์นี้
+const KEEP=['name','email','phone','unit'];
+try{const m=JSON.parse(localStorage.getItem('bk_me')||'{}');KEEP.forEach(k=>{if(m[k])$('f_'+k).value=m[k];});}catch(e){}
+
+function collect(){
+  const f=$('bf'),v={};
+  for(const k of Object.keys(ENTRY))if(k!=='when')v[k]=(f.elements[k]?.value||'').trim();
+  v.date=$('f_date').value;v.time=(document.querySelector('input[name=time]:checked')||{}).value||'';
+  return v;
+}
+function validate(v){
+  const miss=[];
+  if(!v.name)miss.push('ชื่อ-สกุล');
+  if(!/^\S+@\S+\.\S+$/.test(v.email))miss.push('อีเมลที่ถูกต้อง');
+  if(!v.phone)miss.push('เบอร์โทร');
+  if(!v.unit)miss.push('ตำแหน่ง / หน่วยงาน');
+  if(!v.type)miss.push('ประเภทการปรึกษา');
+  if(!v.detail)miss.push('หัวข้อ / รายละเอียด');
+  if(!v.stat)miss.push('นักสถิติ');
+  if(!v.date)miss.push('วันที่');
+  if(!v.time)miss.push('เวลาเริ่ม');
+  return miss;
+}
+function params(v,forPrefill){
+  const p=new URLSearchParams();
+  for(const k of ['name','email','phone','unit','type','detail','hours','stat'])p.append(ENTRY[k],v[k]);
+  const [y,mo,d]=v.date.split('-'),[h,mi]=v.time.split(':');
+  if(forPrefill){p.append(ENTRY.when,`${v.date} ${v.time}`);p.append('usp','pp_url');}
+  else{const w=ENTRY.when;p.append(w+'_year',y);p.append(w+'_month',String(+mo));p.append(w+'_day',String(+d));p.append(w+'_hour',h);p.append(w+'_minute',mi);p.append('fvv','1');p.append('pageHistory','0');}
+  return p;
+}
+function summary(v){
+  const st=STATS.find(s=>s.formOption===v.stat);
+  const rows=[['ชื่อ',v.name],['นักสถิติ',st?st.name:v.stat],['วันเวลา',`${thDate(new Date(v.date+'T00:00'))} ${v.time} น. (${v.hours} ชม.)`],['ประเภท',v.type]];
+  return `<table class="sum">${rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`;
+}
+function showDone(v){
+  $('card').innerHTML=`<div class="done"><div class="ic" aria-hidden="true">✓</div><h2 style="margin:0">ส่งคำขอนัดหมายแล้ว</h2><p class="small" style="margin:0">นักสถิติจะติดต่อกลับเพื่อยืนยันนัดหมาย</p>${summary(v)}<button class="btn s" type="button" id="again">จองคิวอีกครั้ง</button></div>`;
+  $('again').addEventListener('click',()=>location.reload());
+  $('card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function showPrefill(v){
+  const url=viewUrl+'?'+params(v,true).toString();
+  $('card').innerHTML=`<div class="done"><h2 style="margin:0">อีกขั้นเดียว</h2><p style="margin:0">หน้านี้ส่งข้อมูลถึง Google โดยตรงไม่ได้ กดปุ่มด้านล่างเพื่อเปิดแบบฟอร์มที่กรอกข้อมูลให้แล้ว ตรวจสอบ แล้วกด <strong>"ส่ง"</strong> ใน Google Form</p>${summary(v)}<a class="btn p" target="_blank" rel="noopener" href="${esc(url)}">เปิดแบบฟอร์มที่กรอกไว้ ↗</a><button class="btn s" type="button" id="back">แก้ไขข้อมูล</button></div>`;
+  $('back').addEventListener('click',()=>location.reload());
+}
+$('bf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v=collect(),miss=validate(v),er=$('ferr');
+  if(miss.length){er.hidden=false;er.textContent='กรุณากรอก: '+miss.join(', ');return;}
+  if(booked.has(`${v.date}|${v.time}|${v.stat}`)){er.hidden=false;er.textContent='ช่วงเวลานี้มีผู้จองแล้ว กรุณาเลือกเวลาอื่น';return;}
+  er.hidden=true;
+  try{const m={};KEEP.forEach(k=>m[k]=v[k]);localStorage.setItem('bk_me',JSON.stringify(m));}catch(x){}
+  const b=$('sbtn');b.disabled=true;b.textContent='กำลังส่ง…';
+  try{
+    await fetch(postUrl,{method:'POST',mode:'no-cors',body:params(v,false)});
+    showDone(v);
+  }catch(x){showPrefill(v);}
+});
+
+/* ---- คิวที่จองแล้ว จาก Google Sheet ---- */
+const $days=$('days');let done=false;
+function fail(){
+  if(done)return;done=true;
+  $('status').textContent='ยังเชื่อมต่อชีตไม่ได้';
+  $days.innerHTML='<p class="empty">ยังแสดงตารางคิวในหน้านี้ไม่ได้ ดูช่วงว่างจากปฏิทินนักสถิติ แล้วเลือกเวลาในแบบฟอร์มได้เลย</p>';
+}
+function cellDate(c){
+  if(!c||c.v==null)return null;
+  const m=/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+))?/.exec(c.v);
+  if(m)return {d:new Date(+m[1],+m[2],+m[3]),t:m[4]!=null?`${pad(m[4])}:${pad(m[5])}`:''};
+  const t=/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\D+(\d{1,2}):(\d{2}))?/.exec(String(c.f||c.v));
+  if(t){let y=+t[3];if(y>2400)y-=543;return {d:new Date(y,+t[2]-1,+t[1]),t:t[4]?`${pad(t[4])}:${t[5]}`:''};}
+  return null;
+}
+window.__onSheet=function(res){
+  if(done)return;done=true;
+  try{
+    if(res.status==='error')throw 0;
+    const cols=res.table.cols.map(c=>(c.label||'').trim());
+    const find=re=>cols.findIndex((l,i)=>i>0&&re.test(l));
+    const wi=find(/วัน|เวลา|date|time/i),si=find(/นักสถิติ|ผู้ให้คำปรึกษา/);
+    if(wi<0)throw 0;
+    const end=new Date(today);end.setDate(end.getDate()+DAYS_AHEAD);
+    const map=new Map();
+    for(const r of res.table.rows){
+      const w=cellDate(r.c[wi]);if(!w||w.d<today||w.d>end)continue;
+      const sv=si>=0&&r.c[si]?String(r.c[si].v||''):'';
+      booked.add(`${iso(w.d)}|${w.t}|${sv}`);
+      const st=STATS.find(s=>s.formOption===sv);
+      const k=w.d.getTime();if(!map.has(k))map.set(k,[]);
+      map.get(k).push({t:w.t||'จองแล้ว',who:st?st.name.replace(/^คุณ/,'').split(' ')[0]:'',c:st?st.color:''});
+    }
+    const keys=[...map.keys()].sort((a,b)=>a-b);
+    $('dot').classList.add('on');
+    $('status').textContent='อัปเดตจากชีต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    $days.innerHTML=keys.length?keys.map(k=>{
+      const d=new Date(k),ts=map.get(k).sort((a,b)=>a.t.localeCompare(b.t)),rel=(k-today.getTime())/864e5;
+      const tag=rel===0?'วันนี้ · ':rel===1?'พรุ่งนี้ · ':'';
+      return `<div class="day"><div class="dname">${esc(thDate(d))}<span>${tag}${ts.length} คิว</span></div><div class="slots">${ts.map(x=>`<span class="slot"${x.c?` style="border-color:${esc(x.c)}"`:''}>${esc(x.t)}${x.who?' · '+esc(x.who):''}</span>`).join('')}</div></div>`;
+    }).join(''):`<p class="empty">ยังไม่มีผู้จองใน ${DAYS_AHEAD} วันข้างหน้า</p>`;
+    renderTimes();
+  }catch(e){done=false;fail();}
+};
+const sc=document.createElement('script');
+sc.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:__onSheet&gid=${SHEET_GID}`;
+sc.onerror=fail;document.body.appendChild(sc);
+setTimeout(fail,8000);
+renderCal();renderTimes();
+}
+</script>
+</body>
+</html>
