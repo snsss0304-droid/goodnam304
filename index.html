@@ -12,7 +12,7 @@
    PICTURE: the booking form itself, with live calendars and taken slots
    COLOUR/TYPE: white ground, deep indigo ink, teal support, coral accent; IBM Plex Sans Thai
    LAYOUT: title + steps + taken slots; calendars band; one-column form; notes */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1719);--soft:light-dark(#fff3ef,#2a2124);--ink:light-dark(#3a2a33,#f6ebee);--mute:light-dark(#7a6570,#c4b1b8);--line:light-dark(#f2d9d6,#45363b);--teal:light-dark(#2e8a80,#6fcbc0);--coral:light-dark(#d4584a,#ff9184);--Purple:light-dark(#C3B1E1,#9dbbe8);--onc:#fff;--bad:light-dark(#b42318,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1719);--soft:light-dark(#fff3ef,#2a2124);--ink:light-dark(#3a2a33,#f6ebee);--mute:light-dark(#7a6570,#c4b1b8);--line:light-dark(#f2d9d6,#45363b);--teal:light-dark(#2e8a80,#6fcbc0);--coral:light-dark(#d4584a,#ff9184);--blue:light-dark(#5b88c9,#9dbbe8);--onc:#fff;--bad:light-dark(#b42318,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
@@ -215,7 +215,7 @@ const FILE_ENTRY='';          // ⚠ ถ้าเพิ่มคำถาม "�
 const MAX_FILES=5,MAX_MB=10,FILE_OK=/\.(pdf|docx?|xlsx?|csv|pptx?|txt|sav|dta|rds|rdata|r|do|zip|jpe?g|png)$/i;
 const STATS=[ // formOption ต้องตรงกับตัวเลือก "นักสถิติ" ในฟอร์ม · calendar = ปฏิทินของคนนั้น
   {name:'คุณศันสนีย์ สุริยาแสงศรี',formOption:'คุณศันสนีย์ สุริยาแสงศรี (โปรแกรมที่ใช้ SPSS/Stata/R)',
-   calendar:'c_0f724b59d64d9d61c8d2817d019c81f5f40a49f9d71822520c11db039e1a5f8e@group.calendar.google.com',color:'#C3B1E1'},
+   calendar:'c_0f724b59d64d9d61c8d2817d019c81f5f40a49f9d71822520c11db039e1a5f8e@group.calendar.google.com',color:'#5b88c9'},
   {name:'คุณกรกนก สมบูรณ์พันธ์',formOption:'คุณกรกนก สมบูรณ์พันธ์ (โปรแกรมที่ใช้ Stata/R)',
    calendar:'c_55e0bca5c0039b2beedc560701a0a2e5e1245e51a0b63a03b6be957ef3b47ae1@group.calendar.google.com',color:'#e0675a'}
 ];
@@ -272,7 +272,7 @@ const opt=(v,l)=>`<option value="${esc(v)}">${esc(l??v)}</option>`;
 $('f_type').innerHTML=opt('','— เลือก —')+TYPE_OPTIONS.map(v=>opt(v)).join('');
 $('f_hours').innerHTML=HOURS_OPTIONS.map(([v,l])=>opt(v,l)).join('');
 $('f_unit').innerHTML=opt('','— เลือก —')+POSITION_OPTIONS.map(v=>opt(v)).join('');
-$('f_stat').innerHTML=opt('','— เลือกนักสถิติ —')+STATS.map(s=>opt(s.formOption,s.name)).join('')+opt(STAT_NONE);
+$('f_stat').innerHTML=opt('','— เลือกนักสถิติ —')+STATS.map(s=>opt(s.formOption)).join('')+opt(STAT_NONE);
 const today=new Date();today.setHours(0,0,0,0);
 $('f_date').min=iso(today);
 function renderTimes(){
